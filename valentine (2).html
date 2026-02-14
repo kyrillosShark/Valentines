@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Will You Be My Valentine? 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Outfit', sans-serif;
+    overflow: hidden;
+    background: #1a0a10;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(180, 30, 60, 0.25) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(200, 50, 80, 0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(140, 20, 50, 0.15) 0%, transparent 50%);
+    animation: bgShift 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgShift {
+    0%   { opacity: 0.8; transform: scale(1); }
+    100% { opacity: 1;   transform: scale(1.05); }
+  }
+
+  .hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .floating-heart {
+    position: absolute;
+    font-size: 1.2rem;
+    opacity: 0;
+    animation: floatUp linear infinite;
+    color: rgba(255, 100, 130, 0.4);
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) rotate(0deg) scale(0.5); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+  }
+
+  .card {
+    position: relative;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 32px;
+    padding: 60px 50px;
+    text-align: center;
+    max-width: 480px;
+    width: 90%;
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    animation: cardIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+
+  @keyframes cardIn {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border-radius: 33px;
+    background: linear-gradient(135deg, rgba(255, 80, 120, 0.3), transparent 50%, rgba(255, 150, 180, 0.1));
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .heart-icon {
+    font-size: 4rem;
+    display: inline-block;
+    animation: heartbeat 1.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255, 60, 100, 0.5));
+    margin-bottom: 10px;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15%      { transform: scale(1.15); }
+    30%      { transform: scale(1); }
+    45%      { transform: scale(1.1); }
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    margin: 15px 0 8px;
+    letter-spacing: -0.5px;
+  }
+
+  h1 em {
+    font-style: italic;
+    background: linear-gradient(135deg, #ff6b8a, #ff9eb5, #ffb8c9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.95rem;
+    font-weight: 300;
+    margin-bottom: 40px;
+    letter-spacing: 0.5px;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: center;
+    min-height: 60px;
+  }
+
+  .btn-yes {
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #e63462, #fe5196);
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(230, 52, 98, 0.4);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .btn-yes:hover {
+    transform: scale(1.08);
+    box-shadow: 0 12px 40px rgba(230, 52, 98, 0.6);
+  }
+
+  /* 
+    No button lives OUTSIDE the card (direct child of body)
+    so position:fixed isn't broken by card's backdrop-filter/transform 
+  */
+  #noBtn {
+    position: fixed;
+    opacity: 0;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    letter-spacing: 0.5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.6);
+    user-select: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 9999;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Placeholder inside card so layout doesn't shift */
+  .no-placeholder {
+    display: inline-block;
+    padding: 15px 40px;
+    visibility: hidden;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Taunt floater */
+  .taunt {
+    position: fixed;
+    z-index: 9998;
+    font-size: 0.85rem;
+    color: rgba(255, 180, 200, 0.8);
+    font-style: italic;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .taunt.show { opacity: 1; }
+
+  /* Success */
+  .success-state {
+    display: none;
+    text-align: center;
+    animation: successIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes successIn {
+    0%   { opacity: 0; transform: scale(0.8); }
+    50%  { transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .success-face {
+    font-size: 5rem;
+    animation: wiggle 0.6s ease-in-out 3;
+    display: inline-block;
+  }
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    25%      { transform: rotate(-10deg); }
+    75%      { transform: rotate(10deg); }
+  }
+
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: #fff;
+    margin: 15px 0 10px;
+  }
+
+  .success-msg {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 1rem;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .success-msg strong {
+    color: #ff8aab;
+    font-weight: 600;
+  }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99999;
+    display: none;
+  }
+
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0%   { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 500px) {
+    .card { padding: 40px 28px; }
+    h1 { font-size: 2rem; }
+    .success-title { font-size: 1.7rem; }
+    .btn-yes { padding: 13px 32px; font-size: 0.95rem; }
+    #noBtn { padding: 13px 32px; font-size: 0.95rem; }
+    .no-placeholder { padding: 13px 32px; font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+<div class="confetti-container" id="confetti"></div>
+<div class="taunt" id="taunt"></div>
+
+<!-- No button is a DIRECT CHILD OF BODY, not inside the card -->
+<button id="noBtn">No</button>
+
+<div class="card" id="card">
+  <div id="questionState">
+    <div class="heart-icon">❤️</div>
+    <h1>Will you be my <em>Valentine?</em></h1>
+    <p class="subtitle">Choose wisely... (there's only one right answer)</p>
+    <div class="buttons" id="buttonsRow">
+      <button class="btn-yes" onclick="sayYes()">Yes! 💕</button>
+      <!-- invisible placeholder keeps layout stable -->
+      <span class="no-placeholder">No</span>
+    </div>
+  </div>
+
+  <div class="success-state" id="successState">
+    <div class="success-face">🥰</div>
+    <h1 class="success-title">I knew you'd say yes!</h1>
+    <p class="success-msg">
+      Great choice 😏<br><br>
+      <strong>Flames Grill</strong> will deliver your food shortly. 🍔🔥<br>
+      Consider it our first date dinner.
+    </p>
+  </div>
+</div>
+
+<script>
+  // ---- Floating hearts ----
+  const heartsBg = document.getElementById('heartsBg');
+  const heartChars = ['♥', '❤', '♡', '💗'];
+  for (let i = 0; i < 25; i++) {
+    const el = document.createElement('span');
+    el.className = 'floating-heart';
+    el.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.fontSize = (0.8 + Math.random() * 1.4) + 'rem';
+    el.style.animationDuration = (6 + Math.random() * 8) + 's';
+    el.style.animationDelay = (Math.random() * 10) + 's';
+    heartsBg.appendChild(el);
+  }
+
+  // ---- Position the No button over the placeholder on load ----
+  const noBtn = document.getElementById('noBtn');
+  const tauntEl = document.getElementById('taunt');
+
+  function positionNoBtnOverPlaceholder() {
+    const placeholder = document.querySelector('.no-placeholder');
+    if (!placeholder) return;
+    const rect = placeholder.getBoundingClientRect();
+    noBtn.style.left = rect.left + 'px';
+    noBtn.style.top = rect.top + 'px';
+    noBtn.style.opacity = '1';
+  }
+
+  // Wait for card entrance animation to fully finish before positioning
+  const card = document.getElementById('card');
+  card.addEventListener('animationend', function() {
+    positionNoBtnOverPlaceholder();
+  });
+  window.addEventListener('resize', positionNoBtnOverPlaceholder);
+
+  // ---- No Button Escape ----
+  const taunts = [
+    "nice try 😏",
+    "nope, not happening",
+    "you can't escape love 💘",
+    "the button said no to YOU",
+    "resistance is futile",
+    "lol try again",
+    "❌ access denied ❌",
+    "that button is taken",
+    "just press Yes already",
+    "I can do this all day",
+    "you're only delaying the inevitable",
+    "💀 bro just say yes",
+    "the No button has left the chat",
+    "404: No button not found",
+    "it's giving... denial",
+  ];
+  let tauntIndex = 0;
+  let tauntTimer = null;
+  let isEscaping = false;
+  let hasEscaped = false;
+
+  function escapeNo(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    // Debounce rapid fires
+    if (isEscaping) return;
+    isEscaping = true;
+    setTimeout(() => { isEscaping = false; }, 200);
+
+    hasEscaped = true;
+
+    // Random position anywhere on the viewport
+    const btnW = noBtn.offsetWidth;
+    const btnH = noBtn.offsetHeight;
+    const margin = 20;
+    const maxX = Math.max(window.innerWidth - btnW - margin, margin);
+    const maxY = Math.max(window.innerHeight - btnH - margin, margin);
+
+    const newX = margin + Math.random() * (maxX - margin);
+    const newY = margin + Math.random() * (maxY - margin);
+
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+
+    // Show taunt above the button
+    tauntEl.textContent = taunts[tauntIndex % taunts.length];
+    tauntEl.style.left = (newX + btnW / 2) + 'px';
+    tauntEl.style.top = Math.max(5, newY - 30) + 'px';
+    tauntEl.style.transform = 'translateX(-50%)';
+    tauntEl.classList.add('show');
+    tauntIndex++;
+
+    clearTimeout(tauntTimer);
+    tauntTimer = setTimeout(() => tauntEl.classList.remove('show'), 1200);
+  }
+
+  // Desktop: escape on hover
+  noBtn.addEventListener('mouseenter', escapeNo);
+  // Mobile: escape on tap
+  noBtn.addEventListener('touchstart', escapeNo, { passive: false });
+
+  // ---- Yes ----
+  function sayYes() {
+    document.getElementById('questionState').style.display = 'none';
+    document.getElementById('successState').style.display = 'block';
+    noBtn.style.display = 'none';
+    tauntEl.style.display = 'none';
+    launchConfetti();
+
+    document.querySelectorAll('.floating-heart').forEach(h => {
+      h.style.color = 'rgba(255, 100, 130, 0.7)';
+    });
+  }
+
+  // ---- Confetti ----
+  function launchConfetti() {
+    const container = document.getElementById('confetti');
+    container.style.display = 'block';
+    const colors = ['#ff6b8a', '#ff9eb5', '#ffb8c9', '#e63462', '#fe5196', '#fff', '#ffd700'];
+
+    for (let i = 0; i < 120; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.width = (6 + Math.random() * 8) + 'px';
+      c.style.height = (6 + Math.random() * 8) + 'px';
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      c.style.animationDuration = (1.5 + Math.random() * 2.5) + 's';
+      c.style.animationDelay = (Math.random() * 0.8) + 's';
+      container.appendChild(c);
+    }
+
+    setTimeout(() => container.style.display = 'none', 5000);
+  }
+</script>
+</body>
+</html>
